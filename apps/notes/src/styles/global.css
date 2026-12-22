@@ -266,23 +266,6 @@ picture.still {
   margin-bottom: 0;
 }
 
-/* The intro's two live notes, the pulse and the Spotify line, share one size
-   and one step below the tagline. */
-.home-intro .pulse-line {
-  margin-top: var(--space-2);
-  color: var(--label-color);
-  font-size: var(--text-small);
-  line-height: var(--leading-tight);
-}
-
-.pulse-line a {
-  color: var(--muted-color);
-}
-
-.pulse-line a:hover {
-  color: var(--heading-color);
-}
-
 /* list items: the whole block links, and lights up softly on hover. The text
    lines up with the page edge; the padding hangs a little into the margin.
    Items sit 20px apart, text to text: 6px padding, 8px gap, 6px padding. The

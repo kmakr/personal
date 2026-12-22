@@ -65,6 +65,8 @@ The API request and response fields were checked against Google's v4 discovery d
 
 ## Public page on theoazriel.com
 
+**The page is offline.** `ONLINE` in `cloud/worker.js` is `false`, so visitors get a 404 for the page and its feed. The owner actions below still work, and the hourly sync continues until the connection is removed. The rest of this section describes the page when it is online.
+
 The public build runs at `https://theoazriel.com/health/` in a separate Cloudflare Worker, `theo-health`. It does not deploy or modify the notes site. Visitors can read daily steps, active zone minutes, sleep (minutes asleep and minutes per stage), resting heart rate, HRV, and blood oxygen, and a weekly average breathing rate. Each day is published at midnight Hong Kong time, once it is over. Complete weekly activity totals remain in the API. Google access still uses only the three read-only scopes above.
 
 1. Complete Google sign-in on the local dashboard. If Google returns 403, add the Fitbit Google account to the Cloud project's Test users list.

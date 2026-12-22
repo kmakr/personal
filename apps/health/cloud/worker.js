@@ -13,6 +13,9 @@ import {
 } from './public-data.js';
 import { fetchActivityHistory, mergeActivityHistory } from './activity-history.js';
 const prefix = '/health';
+// The public page and its feed are switched off. The owner's admin actions still
+// work, and nothing stored is removed. Set to true to bring the page back.
+const ONLINE = false;
 const json = (data, status = 200) =>
   Response.json(data, {
     status,
@@ -41,6 +44,8 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
+    // The notes site answers instead, with its 404 page.
+    if (!ONLINE && !path.startsWith(prefix + '/api/admin/')) return fetch(request);
     if (path === '/health') return Response.redirect(`${url.origin}/health/`, 308);
     if (!path.startsWith(prefix + '/')) return fetch(request);
     const store = env.HEALTH.get(env.HEALTH.idFromName('theo'));

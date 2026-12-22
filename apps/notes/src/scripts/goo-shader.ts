@@ -23,7 +23,7 @@ uniform vec3 rounds[${ROUNDS}];
 uniform vec4 lines[${LINES}];
 uniform int lineCount, roundCount;
 uniform vec3 tint, ink, paper, body, flood;
-uniform float height, time, ratio, hole, tinted, beat;
+uniform float height, time, ratio, hole, tinted;
 // How far the goo has become a creature, 0 to 1, and the ground it stands on.
 uniform float form, soil;
 
@@ -100,7 +100,7 @@ void main() {
   float light = max(dot(normal, normalize(vec3(-.55, -.7, .6))), 0.);
   float shine = pow(light, 9.);
   float rim = pow(r, 3.) * max(dot(slope, normalize(vec2(.6, .8))), 0.);
-  float v = .05 + light * light * .42 + shine * .55 + rim * .5 + wave * .13 * (.5 + depth) + beat * .15;
+  float v = .05 + light * light * .42 + shine * .55 + rim * .5 + wave * .13 * (.5 + depth);
   if (flood.z > 0. && depth > .95) {
     v = .2 + .24 * sin(length(c - flood.xy) * .022 - time * 7. + k * .8)
       + .14 * sin(c.x * .02 + c.y * .013 + time * 2.);

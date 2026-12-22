@@ -8,7 +8,7 @@ apps/
 ├── notes/      # theoazriel.com — the index and the notes (Astro)
 ├── gallery/    # gallery.theoazriel.com — the photographs (React, Vite)
 ├── home/       # home.theoazriel.com — a room of sunlight (one HTML file)
-├── health/     # theoazriel.com/health/ — Fitbit dashboard (React, Vite, Worker)
+├── health/     # Fitbit dashboard; its public page is offline (React, Vite, Worker)
 └── cms-auth/   # GitHub OAuth relay for the notes editor (Worker script)
 ```
 
@@ -31,7 +31,9 @@ editor. It has no domain of its own; the editor reaches it on its
 `workers.dev` URL. The client id is a plain var in its `wrangler.toml`; the
 secret is stored at Cloudflare with `wrangler secret put`.
 
-**health** is the Fitbit dashboard. The local app handles Google sign-in and
+**health** is the Fitbit dashboard. Its public page is switched off: with
+`ONLINE = false` in `apps/health/cloud/worker.js`, `/health/` and its feed answer
+with the notes site's 404 page. The local app handles Google sign-in and
 account setup. The public page uses its own Worker, `theo-health`, and its
 existing Durable Object. It deploys separately from the notes site. See
 [`apps/health/README.md`](apps/health/README.md) for setup and data-sharing rules.

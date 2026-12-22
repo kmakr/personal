@@ -1,39 +1,6 @@
-// The homepage's live touches: the goo beats at my resting heart rate, a link's
-// title ripples when pointed at, and each project shows a small preview of
-// itself.
-type Day = {
-  date: string;
-  restingHeartRate?: number | null;
-};
-
+// The homepage's live touches: a link's title ripples when pointed at, and
+// each project shows a small preview of itself.
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const mark = document.querySelector<HTMLElement>('.home .goo-home');
-
-// The public health feed, read for the pulse.
-const feed: Promise<Day[] | null> = fetch('/health/api/dashboard')
-  .then((response) => (response.ok ? response.json() : null))
-  .then((body: { days?: Day[] } | null) => body?.days ?? null)
-  .catch(() => null);
-
-// --- The pulse ---------------------------------------------------------------
-
-async function pulse() {
-  const line = document.querySelector<HTMLElement>('.pulse-line');
-  if (!mark || !line || reduced.matches) return;
-  const days = await feed;
-  const day = days?.findLast((row) => row.restingHeartRate != null);
-  // Without the feed the goo simply doesn't beat.
-  if (!day?.restingHeartRate) return;
-  mark.dataset.bpm = String(day.restingHeartRate);
-  const date = new Date(`${day.date}T12:00:00Z`).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  });
-  line.querySelector('.bpm')!.textContent = String(day.restingHeartRate);
-  line.querySelector('.bpm-date')!.textContent = date;
-  line.hidden = false;
-}
 
 // --- Project previews ----------------------------------------------------------
 
@@ -121,6 +88,5 @@ function ripples() {
   }
 }
 
-pulse();
 ripples();
 galleryPreview();

@@ -41,12 +41,6 @@ const seat = (i: number) => {
 };
 const girth = (i: number) => (i ? 15 - i * 0.44 : 24);
 
-// A heartbeat's shape: a strong beat, then a softer one a fifth of a second later.
-function heartbeat(seconds: number, bpm: number) {
-  const phase = seconds % (60 / bpm);
-  return Math.exp(-((phase / 0.07) ** 2)) + 0.5 * Math.exp(-(((phase - 0.22) / 0.06) ** 2));
-}
-
 function createRenderer(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext('webgl2', { antialias: false });
   if (!gl) return null;
@@ -347,14 +341,10 @@ function start(mark: HTMLElement) {
       canvas.width = w;
       canvas.height = h;
     }
-    const bpm = Number(mark.dataset.bpm);
-    const beat = !still && bpm >= 25 && bpm <= 200 ? heartbeat(time, bpm) : 0;
 
     const rounds = new Float32Array(ROUNDS * 3);
     let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
-    parts.forEach((part, i) =>
-      rounds.set([part.x, part.y, (part.r + (i ? 0 : beat * 2.5)) * scale], i * 3),
-    );
+    parts.forEach((part, i) => rounds.set([part.x, part.y, part.r * scale], i * 3));
     drops.forEach((drop, i) => {
       const r = drop.r * Math.max(0, 1 - (time - drop.born));
       rounds.set([drop.x, drop.y, r], (PARTS + i) * 3);
@@ -427,7 +417,6 @@ function start(mark: HTMLElement) {
     gl.uniform1f(at('height'), height);
     gl.uniform1f(at('ratio'), ratio);
     gl.uniform1f(at('time'), time);
-    gl.uniform1f(at('beat'), beat);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
