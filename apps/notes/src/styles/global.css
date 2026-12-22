@@ -314,8 +314,9 @@ picture.still {
 
 /* --- project previews ---
    On hover, each project shows a small window onto itself in the right margin,
-   out of the text's way: the Home room's leaf shadows, the last week of the
-   Health garden, and a print from the Gallery. Only where there is a pointer to hover with and a margin wide enough to hold them. */
+   out of the text's way: the Home room's leaf shadows, and a print from the
+   Gallery. Only where there is a pointer to hover with and a margin wide enough
+   to hold them. */
 
 .peek {
   display: none;
@@ -388,43 +389,6 @@ picture.still {
   }
 }
 
-/* Health: the last seven days as plants, grown from the left on hover. */
-.peek-health:not([data-ready]) {
-  visibility: hidden;
-}
-
-.peek-health svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  color: var(--heading-color);
-}
-
-.peek-health .ground {
-  stroke: var(--rule-color);
-}
-
-.peek-health .plant {
-  stroke: currentColor;
-  stroke-linecap: round;
-  fill: currentColor;
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  transform: scaleY(0.15);
-  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
-  transition-delay: calc(var(--i) * 45ms);
-}
-
-.peek-health .plant path {
-  fill: none;
-}
-
-.item:hover .peek-health .plant,
-.item:focus-visible .peek-health .plant {
-  transform: none;
-}
-
 /* Gallery: a small print, set down a little crooked. */
 .peek-gallery:not([data-ready]) {
   visibility: hidden;
@@ -459,7 +423,6 @@ picture.still {
 
 @media (prefers-reduced-motion: reduce) {
   .peek,
-  .peek-health .plant,
   .peek-gallery img {
     transition: none;
   }
