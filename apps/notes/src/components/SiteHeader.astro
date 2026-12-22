@@ -1,14 +1,10 @@
+---
+import Goo from './Goo.astro';
+---
+
 <header class="site-header">
   <a class="title" href="/" aria-label="Theo Azriel home">
-    <picture class="still"
-      ><source srcset="/mark-dark.png" media="(prefers-color-scheme: dark)" /><img
-        class="mark"
-        src="/mark.png"
-        alt=""
-        width="56"
-        height="56"
-      /></picture
-    >
+    <Goo size={56} />
     <span class="wordmark">Theo Azriel</span>
   </a>
 </header>

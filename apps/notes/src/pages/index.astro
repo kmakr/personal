@@ -1,14 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import InkMark from '../components/InkMark.astro';
+import Garden from '../components/Garden.astro';
+import Goo from '../components/Goo.astro';
 import NowPlaying from '../components/NowPlaying.astro';
 
 const notes = (await getCollection('notes', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
-// The name a note's title carries from this list into its own page.
-const titleName = (id: string) => `note-${id.replace(/[^a-z0-9-]/gi, '-')}`;
 const dateText = (date: Date) =>
   new Intl.DateTimeFormat('en-GB', {
     day: 'numeric',
@@ -22,7 +21,7 @@ const dateText = (date: Date) =>
   <main class="home">
     <header class="home-intro">
       <h1>
-        <InkMark />
+        <Goo />
         <span class="wordmark">Theo Azriel</span>
       </h1>
       <p class="muted">Photographs, notes, and things built for the web.</p>
@@ -35,8 +34,8 @@ const dateText = (date: Date) =>
 
     <section class="projects" aria-label="Projects">
       <h2>Projects</h2>
-      <a class="item" href="https://home.theoazriel.com">
-        <span>Home</span>
+      <a class="item" href="https://home.theoazriel.com" data-tint="1,.7,.32">
+        <span class="item-title">Home</span>
         <span class="muted">A quiet room of sunlight, with leaves moving on the wall.</span>
         <span class="peek peek-home" aria-hidden="true">
           <svg viewBox="0 0 84 52">
@@ -51,13 +50,13 @@ const dateText = (date: Date) =>
           </svg>
         </span>
       </a>
-      <a class="item" href="/health/">
-        <span>Health</span>
+      <a class="item" href="/health/" data-tint=".48,.88,.5">
+        <span class="item-title">Health</span>
         <span class="muted">A garden of my steps and sleep, with a moth and a heartbeat.</span>
         <span class="peek peek-health" aria-hidden="true"></span>
       </a>
-      <a class="item" href="https://gallery.theoazriel.com">
-        <span>Gallery</span>
+      <a class="item" href="https://gallery.theoazriel.com" data-tint=".5,.74,1">
+        <span class="item-title">Gallery</span>
         <span class="muted">Photographs. Places, mostly quiet ones.</span>
         <span class="peek peek-gallery" aria-hidden="true"
           ><img alt="" width="72" height="48" /></span
@@ -69,10 +68,8 @@ const dateText = (date: Date) =>
       <h2>Notes</h2>
       {
         notes.map((note) => (
-          <a class="item" href={`/notes/${note.id}`}>
-            <span class="item-title" style={`view-transition-name: ${titleName(note.id)}`}>
-              {note.data.title}
-            </span>
+          <a class="item" href={`/notes/${note.id}`} data-tint="1,.52,.42">
+            <span class="item-title">{note.data.title}</span>
             <span class="muted">{note.data.summary}</span>
             <time datetime={note.data.date.toISOString()}>{dateText(note.data.date)}</time>
           </a>
@@ -88,6 +85,8 @@ const dateText = (date: Date) =>
         <a href="/feed.xml">RSS</a>
       </p>
     </section>
+
+    <Garden />
   </main>
 </BaseLayout>
 

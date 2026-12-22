@@ -31,8 +31,8 @@
 }
 
 /* Dark: the same grayscale turned over, ink-light text on near-black paper with
-   a trace of the portal's warmth. The portal itself stays a dark opening, read
-   by its bright rim. */
+   a trace of warmth. The goo itself stays a dark drop, read by its bright
+   characters. */
 @media (prefers-color-scheme: dark) {
   :root {
     --background-color: #141413;
@@ -203,16 +203,7 @@ blockquote {
   font-weight: 500;
 }
 
-/* the mark above the wordmark, filling the space over the name */
-.mark {
-  view-transition-name: portal;
-  display: block;
-  width: 56px;
-  height: 56px;
-  margin-left: -6px; /* optically align the round edge with the text's left stroke */
-}
-
-/* A still of the portal, in pale ink on dark paper; the picture itself takes
+/* A still mark, in pale ink on dark paper; the picture itself takes
    no box, so the image sits in the layout as before. */
 picture.still {
   display: contents;
@@ -323,9 +314,8 @@ picture.still {
 
 /* --- project previews ---
    On hover, each project shows a small window onto itself in the right margin,
-   opposite the ink thread in the left: the Home room's leaf shadows, the last
-   week of the Health garden, and a print from the Gallery. Only where there is
-   a pointer to hover with and a margin wide enough to hold them. */
+   out of the text's way: the Home room's leaf shadows, the last week of the
+   Health garden, and a print from the Gallery. Only where there is a pointer to hover with and a margin wide enough to hold them. */
 
 .peek {
   display: none;
@@ -479,6 +469,26 @@ picture.still {
   }
 }
 
+/* A box of its own, so a rippling title keeps its size. */
+.item-title {
+  display: inline-block;
+}
+
+.ripple-letter {
+  display: inline-block;
+  text-align: center;
+  white-space: pre;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* A note's date, a small line under its summary. */
 .item time {
   display: block;
@@ -555,77 +565,142 @@ ul.blog-posts li time {
   }
 }
 
+/* --- the goo and the text ---
+   The goo (scripts/goo.ts) is drawn over the page, and text sits over the goo
+   in "difference": light text on white paper comes out dark, and the same text
+   comes out light where the goo is behind it. The colours below are the ones
+   above turned over, so on bare paper the text looks just as it did. Pictures
+   stay out of it. While the goo floods the window the text goes back to normal,
+   so the flood covers it. */
+
+.goo {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  left: 0;
+  width: 100%;
+  /* As tall as the window with a phone's toolbars tucked away, so their sliding
+     in and out as the page scrolls doesn't resize it. */
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+}
+
+:where([data-goo]:not([data-goo-flood]))
+  :where(
+    .wordmark,
+    .home-intro > p,
+    .listening .track,
+    .home h2,
+    .item > :not(.peek),
+    .inline-links,
+    .post > h1,
+    .note-summary,
+    .note-meta,
+    .prose > :not(:has(img)),
+    .site-footer
+  ) {
+  --heading-color: #ebebeb;
+  --text-color: #ebebeb;
+  --muted-color: #969696;
+  --label-color: #808080;
+  --rule-color: #1b1b1b;
+  --underline-color: #2b2b2b;
+  --code-background-color: #0b0b0b;
+  --code-color: #ddd;
+  position: relative;
+  z-index: 21;
+  color: var(--text-color);
+  mix-blend-mode: difference;
+}
+
+@media (prefers-color-scheme: dark) {
+  :where([data-goo]:not([data-goo-flood]))
+    :where(
+      .wordmark,
+      .home-intro > p,
+      .listening .track,
+      .home h2,
+      .item > :not(.peek),
+      .inline-links,
+      .post > h1,
+      .note-summary,
+      .note-meta,
+      .prose > :not(:has(img)),
+      .site-footer
+    ) {
+    --heading-color: #fff;
+    --text-color: #fff;
+    --muted-color: #b7b7b3;
+    --label-color: #969692;
+    --rule-color: #3e3e3c;
+    --underline-color: #5b5b58;
+    --code-background-color: #333331;
+    --code-color: #f0f0ed;
+  }
+}
+
+/* The garden at the foot of the homepage (scripts/garden.ts): plants under the
+   goo, and the creature's face over it. */
+.garden-plants {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  pointer-events: none;
+}
+
+.garden-details {
+  position: fixed;
+  z-index: 22;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+[data-goo-flood] .garden-details {
+  display: none;
+}
+
+[data-goo-held] {
+  cursor: grabbing;
+}
+
+/* Covers a page arriving out of the flood until the goo has drawn. */
+[data-goo-cover] body::before {
+  content: '';
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  background: #141414;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-goo-cover] body::before {
+    background: #262625;
+  }
+}
+
 /* --- moving between pages ---
-   The portal and the name travel between the homepage and a note's header, and
-   a note's title slides from its place in the list up into its heading. The
-   new page spreads in like ink from where the link was pressed; without that
-   point (back, reload) it settles in like ink in water. The opt-in itself is
-   inline at the top of BaseLayout. */
-
-.wordmark {
-  view-transition-name: wordmark;
-}
-
-/* Boxes of their own, so a title that wraps still travels as one piece. */
-.item-title,
-.note-title {
-  display: inline-block;
-}
-
-::view-transition-group(*) {
-  animation-duration: 0.6s;
-  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-@property --ink-reach {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
-/* A soft-edged pool of the new page, widening from the pressed link while the
-   old page stays put beneath it. */
-[data-ink-bloom]::view-transition-new(root) {
-  mask-image: radial-gradient(
-    circle at var(--ink-x) var(--ink-y),
-    #000 var(--ink-reach),
-    transparent calc(var(--ink-reach) + 96px)
-  );
-  animation: ink-bloom 0.8s cubic-bezier(0.45, 0, 0.25, 1) both;
-}
-
-[data-ink-bloom]::view-transition-old(root) {
-  animation: ink-settle 0.8s ease-in both;
-}
-
-@keyframes ink-bloom {
-  to {
-    --ink-reach: 150vmax;
-  }
-}
-
-@keyframes ink-settle {
-  to {
-    filter: blur(2px);
-  }
-}
+   Following a link, the goo floods the window and the next page opens out of
+   it. Back and reload settle in with a soft fade. The opt-in itself is inline
+   at the top of BaseLayout. */
 
 ::view-transition-old(root) {
-  animation: ink-out 0.22s ease-in both;
+  animation: page-out 0.22s ease-in both;
 }
 
 ::view-transition-new(root) {
-  animation: ink-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: page-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-@keyframes ink-out {
+@keyframes page-out {
   to {
     opacity: 0;
     filter: blur(3px);
   }
 }
 
-@keyframes ink-in {
+@keyframes page-in {
   from {
     opacity: 0;
     filter: blur(8px);

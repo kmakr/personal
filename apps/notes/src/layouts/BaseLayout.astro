@@ -49,45 +49,28 @@ const ogImage = new URL('/og.png', Astro.site);
     <link rel="alternate" type="application/rss+xml" title="Theo Azriel — Notes" href="/feed.xml" />
     <title>{title}</title>
     <script is:inline>
-      // Following a link on this site, the next page spreads in like ink from
-      // where the link was pressed. The point is handed over for a few seconds
-      // only, so a later back or reload simply fades.
-      addEventListener('click', (event) => {
-        const link = event.target instanceof Element && event.target.closest('a[href]');
-        if (!link || link.origin !== location.origin || link.target) return;
-        const box = link.getBoundingClientRect();
-        // A keyboard press has no pointer position; the link's middle stands in.
-        const keyed = event.detail === 0;
-        const point = {
-          x: Math.round(keyed ? box.left + box.width / 2 : event.clientX),
-          y: Math.round(keyed ? box.top + box.height / 2 : event.clientY),
-          time: Date.now(),
-        };
-        try {
-          sessionStorage.setItem('ink-from', JSON.stringify(point));
-        } catch {
-          // Without storage the page just fades in.
+      // Arriving out of the goo's flood (see scripts/goo.ts), the page starts
+      // covered until the goo has drawn, so it never flashes. The cover lifts
+      // by itself if the goo doesn't come.
+      try {
+        const from = JSON.parse(sessionStorage.getItem('goo-flood') || 'null');
+        if (from && Date.now() - from.time < 8000) {
+          const { dataset } = document.documentElement;
+          dataset.gooCover = '';
+          setTimeout(() => delete dataset.gooCover, 2500);
+        } else {
+          sessionStorage.removeItem('goo-flood');
         }
-      });
+      } catch {
+        // Without storage the page simply appears.
+      }
+      // The flood is the transition; the fade is for back and reload.
       addEventListener('pagereveal', (event) => {
-        if (!event.viewTransition) return;
-        let point = null;
-        try {
-          point = JSON.parse(sessionStorage.getItem('ink-from') || 'null');
-          sessionStorage.removeItem('ink-from');
-        } catch {
-          return;
-        }
-        if (!point || Date.now() - point.time > 4000) return;
-        const root = document.documentElement;
-        root.style.setProperty('--ink-x', `${point.x}px`);
-        root.style.setProperty('--ink-y', `${point.y}px`);
-        root.dataset.inkBloom = '';
-        event.viewTransition.finished.finally(() => {
-          delete root.dataset.inkBloom;
-          root.style.removeProperty('--ink-x');
-          root.style.removeProperty('--ink-y');
-        });
+        const fade = event.viewTransition;
+        if (!fade || !('gooCover' in document.documentElement.dataset)) return;
+        // Skipping rejects this promise, which is expected.
+        fade.ready.catch(() => {});
+        fade.skipTransition();
       });
     </script>
   </head>

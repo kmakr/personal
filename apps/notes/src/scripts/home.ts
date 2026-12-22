@@ -1,7 +1,6 @@
-// The homepage's live touches: the portal beats at my resting heart rate,
-// hovering a link turns its ink toward it, and each project shows a small
-// preview of itself.
-type InkMark = HTMLElement & { lean(x: number, y: number): void; rest(): void };
+// The homepage's live touches: the goo beats at my resting heart rate, a link's
+// title ripples when pointed at, and each project shows a small preview of
+// itself.
 type Day = {
   date: string;
   steps?: number | null;
@@ -10,8 +9,7 @@ type Day = {
 };
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const mark = document.querySelector<InkMark>('.home ink-mark');
-const home = document.querySelector<HTMLElement>('main.home');
+const mark = document.querySelector<HTMLElement>('.home .goo-home');
 
 // The public health feed, read once for the pulse and the Health preview.
 const feed: Promise<Day[] | null> = fetch('/health/api/dashboard')
@@ -26,7 +24,7 @@ async function pulse() {
   if (!mark || !line || reduced.matches) return;
   const days = await feed;
   const day = days?.findLast((row) => row.restingHeartRate != null);
-  // Without the feed the portal simply doesn't beat.
+  // Without the feed the goo simply doesn't beat.
   if (!day?.restingHeartRate) return;
   mark.dataset.bpm = String(day.restingHeartRate);
   const date = new Date(`${day.date}T12:00:00Z`).toLocaleDateString('en-GB', {
@@ -90,37 +88,68 @@ async function galleryPreview() {
   }
 }
 
-// --- Glances ------------------------------------------------------------------
+// --- Ripples ------------------------------------------------------------------
 
-// Hovering or focusing a link turns the portal toward it, and the current in
-// its water carries the ink that way.
-function glances() {
-  if (!mark || !home || reduced.matches) return;
-  let current: Element | null = null;
-  const turn = (target: Element) => {
-    current = target;
-    const portal = mark.getBoundingClientRect();
-    const item = target.getBoundingClientRect();
-    const dx = item.left + 20 - (portal.left + portal.width / 2);
-    const dy = item.top + item.height / 2 - (portal.top + portal.height / 2);
-    const distance = Math.hypot(dx, dy) || 1;
-    mark.lean((dx / distance) * 0.9, (-dy / distance) * 0.9);
+// Pointing at a link sends a wave of the goo's characters through its title.
+const WAVE = '.:-;=+x?X0S8#';
+
+function ripple(title: HTMLElement) {
+  if (reduced.matches || title.dataset.rippling !== undefined) return;
+  title.dataset.rippling = '';
+  const text = title.textContent ?? '';
+  // Screen readers keep the plain title while the letters change.
+  const plain = document.createElement('span');
+  plain.className = 'sr-only';
+  plain.textContent = text;
+  const shown = document.createElement('span');
+  shown.setAttribute('aria-hidden', 'true');
+  const letters: { box: HTMLElement; letter: string }[] = [];
+  text.split(' ').forEach((word, i) => {
+    if (i) shown.append(' ');
+    const group = document.createElement('span');
+    group.style.whiteSpace = 'nowrap';
+    for (const letter of word) {
+      const box = document.createElement('span');
+      box.className = 'ripple-letter';
+      box.textContent = letter;
+      group.append(box);
+      letters.push({ box, letter });
+    }
+    shown.append(group);
+  });
+  title.replaceChildren(plain, shown);
+  // Each letter keeps its width, so nothing beside it moves.
+  const widths = letters.map(({ box }) => box.getBoundingClientRect().width);
+  letters.forEach(({ box }, i) => (box.style.width = `${widths[i]}px`));
+
+  const reach = 7;
+  const pace = Math.max(26, letters.length / 0.6);
+  const began = performance.now();
+  const tick = (now: number) => {
+    const front = ((now - began) / 1000) * pace;
+    letters.forEach(({ box, letter }, i) => {
+      const past = front - i;
+      const height = 1 - Math.abs(past - reach / 2) / (reach / 2);
+      box.textContent =
+        past > 0 && past < reach ? WAVE[Math.floor(height * (WAVE.length - 0.1))] : letter;
+    });
+    if (front < letters.length + reach) return void requestAnimationFrame(tick);
+    title.textContent = text;
+    delete title.dataset.rippling;
   };
-  const release = (target: Element) => {
-    if (current !== target) return;
-    current = null;
-    mark.rest();
-  };
-  const links = home.querySelectorAll<HTMLElement>('a.item, a.now-playing');
-  for (const link of links) {
-    link.addEventListener('pointerenter', () => canHover.matches && turn(link));
-    link.addEventListener('pointerleave', () => release(link));
-    link.addEventListener('focus', () => link.matches(':focus-visible') && turn(link));
-    link.addEventListener('blur', () => release(link));
+  requestAnimationFrame(tick);
+}
+
+function ripples() {
+  for (const item of document.querySelectorAll<HTMLElement>('.home .item')) {
+    const title = item.querySelector<HTMLElement>('.item-title');
+    if (!title) continue;
+    item.addEventListener('pointerenter', () => canHover.matches && ripple(title));
+    item.addEventListener('focus', () => item.matches(':focus-visible') && ripple(title));
   }
 }
 
 pulse();
-glances();
+ripples();
 healthPreview();
 galleryPreview();

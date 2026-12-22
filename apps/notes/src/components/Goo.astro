@@ -1,0 +1,51 @@
+---
+// The goo's home above the name. The goo itself is drawn over the whole page
+// (see scripts/goo.ts); this keeps its place, and holds a still mark for
+// browsers that can't draw it.
+const { size = 96 } = Astro.props;
+---
+
+<span class="goo-home" aria-hidden="true" style={`--size: ${size}px`}>
+  <picture class="still"
+    ><source srcset="/mark-dark.png" media="(prefers-color-scheme: dark)" /><img
+      src="/mark.png"
+      alt=""
+      width={size}
+      height={size}
+    /></picture
+  >
+</span>
+
+<style>
+  .goo-home {
+    display: block;
+    flex: none;
+    width: var(--size);
+    height: var(--size);
+    margin-left: calc(var(--size) / -8);
+  }
+
+  /* The still mark looks unlike the goo, so it waits: it appears only if the
+     goo hasn't drawn within 1.5 seconds. */
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    animation: still-mark 0s 1.5s forwards;
+  }
+
+  @keyframes still-mark {
+    to {
+      opacity: 1;
+    }
+  }
+
+  :global([data-goo]) img {
+    animation: none;
+  }
+</style>
+
+<script>
+  import '../scripts/goo';
+</script>
